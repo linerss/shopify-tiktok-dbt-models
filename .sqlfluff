@@ -1,0 +1,13 @@
+[sqlfluff]
+dialect = snowflake
+templater = dbt
+max_line_length = 160
+# Keep CI focused on parse and template errors. Existing reference SQL uses
+# mixed layout conventions that are out of scope for this upgrade.
+exclude_rules = LT01,LT02,LT04,LT05,LT08,LT09,LT12,LT14,CP01,CP02,CP03,CP05,AL01,AL05,AL09,RF02,RF03,RF04,ST02,ST03,ST06,ST07,ST09,AM02,AM04,AM05,AM06,JJ01,CV01,CV02,CV03,CV11
+
+[sqlfluff:templater:dbt]
+project_dir = .
+profiles_dir = .ci
+profile = shopify_tiktok
+target = ci

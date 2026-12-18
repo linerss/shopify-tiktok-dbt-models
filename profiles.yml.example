@@ -1,0 +1,31 @@
+# Copy to ~/.dbt/profiles.yml (or set DBT_PROFILES_DIR) and fill in real values
+# for local development. The `ci` target uses dummy placeholders only and is
+# enough for `dbt parse` / `dbt compile` in GitHub Actions. Never commit a
+# profiles.yml that contains credentials.
+
+shopify_tiktok:
+  target: dev
+  outputs:
+    dev:
+      type: snowflake
+      account: "{{ env_var('SNOWFLAKE_ACCOUNT', 'your_account') }}"
+      user: "{{ env_var('SNOWFLAKE_USER', 'your_user') }}"
+      password: "{{ env_var('SNOWFLAKE_PASSWORD', 'your_password') }}"
+      role: "{{ env_var('SNOWFLAKE_ROLE', 'TRANSFORMER') }}"
+      database: "{{ env_var('SNOWFLAKE_DATABASE', 'ANALYTICS') }}"
+      warehouse: "{{ env_var('SNOWFLAKE_WAREHOUSE', 'TRANSFORMING') }}"
+      schema: "{{ env_var('SNOWFLAKE_SCHEMA', 'DBT_DEV') }}"
+      threads: 4
+      client_session_keep_alive: false
+
+    ci:
+      type: snowflake
+      account: dummy_account
+      user: dummy_user
+      password: dummy_password
+      role: dummy_role
+      database: dummy_database
+      warehouse: dummy_warehouse
+      schema: dummy_schema
+      threads: 1
+      client_session_keep_alive: false

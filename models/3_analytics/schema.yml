@@ -1,0 +1,99 @@
+version: 2
+
+models:
+  - name: fct_tiktok_fees
+    description: TikTok Shop fee and shipping-cost facts from statements and transactions.
+    columns:
+      - name: fee_date
+        tests: [not_null]
+      - name: brand
+        tests: [not_null]
+      - name: fee_category
+        tests: [not_null]
+      - name: charge
+        tests: [not_null]
+      - name: source_platform
+        tests:
+          - accepted_values:
+              values: ["TikTok"]
+
+  - name: fct_tiktok_ads_campaign_daily
+    description: Daily TikTok Ads performance with derived CTR, CPC, CPM, and ROAS.
+    columns:
+      - name: report_date
+        tests: [not_null]
+      - name: brand
+        tests: [not_null]
+      - name: campaign_id
+        tests:
+          - not_null
+          - relationships:
+              to: ref('stg_tiktok_ads_campaigns')
+              field: campaign_id
+      - name: spend
+        description: Media spend.
+      - name: impressions
+        description: Ad impressions.
+      - name: clicks
+        description: Ad clicks.
+      - name: conversions
+        description: Reported conversions.
+      - name: conversion_value
+        description: Reported conversion value.
+      - name: roas
+        description: conversion_value / spend.
+      - name: ctr
+        description: clicks / impressions.
+      - name: cpc
+        description: spend / clicks.
+      - name: cpm
+        description: spend / impressions * 1000.
+    tests:
+      - dbt_utils.unique_combination_of_columns:
+          combination_of_columns: [brand, campaign_id, adgroup_id, country_code, report_date]
+
+  - name: fct_tiktok_ads_gmv_max_daily
+    description: Daily GMV Max spend versus attributed TikTok Shop GMV and orders.
+    columns:
+      - name: report_date
+        tests: [not_null]
+      - name: campaign_id
+        tests:
+          - not_null
+          - relationships:
+              to: ref('stg_tiktok_ads_gmv_max_campaigns')
+              field: campaign_id
+      - name: spend
+        description: GMV Max ad spend.
+      - name: attributed_gmv
+        description: TikTok Shop GMV attributed to the campaign.
+      - name: attributed_orders
+        description: Orders attributed to the campaign.
+      - name: roas
+        description: attributed_gmv / spend.
+    tests:
+      - dbt_utils.unique_combination_of_columns:
+          combination_of_columns: [brand, campaign_id, country_code, report_date]
+
+  - name: fct_tiktok_affiliate_performance
+    description: Daily affiliate GMV and commission by creator_id.
+    columns:
+      - name: report_date
+        tests: [not_null]
+      - name: creator_id
+        tests: [not_null]
+      - name: attributed_gmv
+        description: Attributed merchandise value.
+      - name: commission_amount
+        description: Affiliate commission.
+
+  - name: fct_tiktok_shop_inventory
+    description: Current TikTok Shop inventory by SKU and warehouse.
+    columns:
+      - name: sku_id
+        tests: [not_null]
+      - name: warehouse_id
+        tests: [not_null]
+    tests:
+      - dbt_utils.unique_combination_of_columns:
+          combination_of_columns: [brand, sku_id, warehouse_id]

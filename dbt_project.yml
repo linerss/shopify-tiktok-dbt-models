@@ -1,0 +1,43 @@
+name: shopify_tiktok
+version: "1.0.0"
+config-version: 2
+
+profile: shopify_tiktok
+
+model-paths: ["models"]
+analysis-paths: ["analyses"]
+test-paths: ["tests"]
+seed-paths: ["seeds"]
+macro-paths: ["macros"]
+snapshot-paths: ["snapshots"]
+
+clean-targets:
+  - target
+  - dbt_packages
+  - logs
+
+require-dbt-version: [">=1.8.0", "<2.0.0"]
+
+vars:
+  reporting_timezone: "America/Los_Angeles"
+
+models:
+  shopify_tiktok:
+    +persist_docs:
+      relation: true
+      columns: true
+    1_staging:
+      +schema: staging
+    2_intermediate:
+      +schema: intermediate
+    3_analytics:
+      +schema: analytics
+
+snapshots:
+  shopify_tiktok:
+    +target_schema: snapshots
+
+tests:
+  shopify_tiktok:
+    +schema: dbt_test_failures
+    +store_failures: false

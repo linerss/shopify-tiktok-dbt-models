@@ -27,7 +27,7 @@ jobs:
       - name: Install dbt-snowflake and validators
         run: |
           python -m pip install --upgrade pip
-          pip install "dbt-snowflake>=1.8,<1.10" "dbt-core>=1.8,<1.10" yamllint sqlfluff "fakesnow>=0.9,<1" "numpy>=2"
+          pip install "dbt-snowflake>=1.8,<1.10" "dbt-core>=1.8,<1.10" yamllint sqlfluff sqlfluff-templater-dbt "fakesnow>=0.9,<1" "numpy>=2"
 
       - name: Install dummy Snowflake profile
         run: |

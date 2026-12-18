@@ -4,7 +4,6 @@
   Transforms refund data from Shopify and adds:
   - PST timezone conversions
   - Brand full names
-  - Email addresses from order line items
   - Filters OUT TikTok orders (TikTok refunds are handled as cancellations in order line items)
 
   NOTE: Shipping refunds can come from two sources in Daton staging:
@@ -26,7 +25,7 @@ with brand_map as (
     {{ store_brand_mapping_sql() }}
 ),
 
--- Union Daton (all brands except store_a) with Airbyte (store_a only)
+-- Union Daton (stores not yet migrated) with Airbyte (Store A through Store F)
 -- Cast to preserve production types (ORDER_ID/REFUND_RECORD_ID as NUMBER)
 staging as (
     select
@@ -53,14 +52,14 @@ staging as (
     from {{ ref('stg_airbyte_shopify_refund_line_items') }}
 ),
 
-order_emails as (
-    select distinct order_id, email
+order_ids as (
+    select distinct order_id
     from {{ ref('stg_shopify_order_line_items') }}
     where source_name != 'TikTok'
 
     union
 
-    select distinct order_id, email
+    select distinct order_id
     from {{ ref('stg_airbyte_shopify_order_line_items') }}
 )
 
@@ -114,8 +113,8 @@ select
 from staging src
 left join brand_map bm
     on bm.brand = upper(src.brand)
-inner join order_emails
-    on src.order_id = order_emails.order_id
+inner join order_ids
+    on src.order_id = order_ids.order_id
 where src.refund_line_item_id is not null
   -- Include refund_line_items (products) and shipping_refund adjustments only
   -- Exclude refund_shipping_line (duplicates shipping_refund adjustments with 99% overlap)

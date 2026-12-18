@@ -1,0 +1,266 @@
+version: 2
+
+models:
+  - name: stg_shopify_order_line_items
+    description: >
+      Append-only Daton Shopify order line items. Multiple rows per line item
+      are expected because the connector resends order snapshots.
+    columns:
+      - name: brand
+        description: Placeholder store code from the source mapping.
+        tests: [not_null]
+      - name: order_id
+        description: Shopify order id cast to a normalized integer string.
+        tests: [not_null]
+      - name: line_item_id
+        description: Line item id normalized from decimal or integer strings.
+        tests: [not_null]
+      - name: row_type
+        description: Staging sale rows only; refunds live in the refund models.
+        tests:
+          - not_null
+          - accepted_values:
+              values: ["sale"]
+      - name: source_platform
+        tests:
+          - accepted_values:
+              values: ["Shopify"]
+
+  - name: stg_airbyte_shopify_order_line_items
+    description: Airbyte Shopify order line items for Store A through Store F.
+    columns:
+      - name: brand
+        tests: [not_null]
+      - name: order_id
+        tests: [not_null]
+      - name: line_item_id
+        tests: [not_null]
+      - name: row_type
+        tests:
+          - accepted_values:
+              values: ["sale"]
+
+  - name: stg_shopify_shipping_line_items
+    description: Append-only Daton Shopify shipping lines. TikTok-sourced Shopify orders are excluded.
+    columns:
+      - name: brand
+        tests: [not_null]
+      - name: order_id
+        tests: [not_null]
+      - name: shipping_line_id
+        tests: [not_null]
+      - name: row_type
+        tests:
+          - accepted_values:
+              values: ["sale"]
+
+  - name: stg_airbyte_shopify_shipping_line_items
+    description: Airbyte Shopify shipping lines for Store A through Store F.
+    columns:
+      - name: brand
+        tests: [not_null]
+      - name: order_id
+        tests: [not_null]
+      - name: shipping_line_id
+        tests: [not_null]
+
+  - name: stg_shopify_refund_line_items
+    description: Daton Shopify refunds flattened to adjustments, product refund lines, and shipping refund lines.
+    columns:
+      - name: brand
+        tests: [not_null]
+      - name: order_id
+        tests: [not_null]
+      - name: refund_record_id
+        tests: [not_null]
+      - name: record_type
+        tests:
+          - not_null
+          - accepted_values:
+              values: ["adjustment", "refund_line_item", "refund_shipping_line"]
+
+  - name: stg_airbyte_shopify_refund_line_items
+    description: Airbyte Shopify refunds for Store A through Store F.
+    columns:
+      - name: brand
+        tests: [not_null]
+      - name: refund_record_id
+        tests: [not_null]
+      - name: record_type
+        tests:
+          - accepted_values:
+              values: ["adjustment", "refund_line_item"]
+
+  - name: stg_tiktok_order_line_items
+    description: Append-only TikTok Shop order line items for Store A, Store C, and Store D.
+    columns:
+      - name: brand
+        tests: [not_null]
+      - name: order_id
+        tests: [not_null]
+      - name: line_item_id
+        tests: [not_null]
+      - name: source_platform
+        tests:
+          - accepted_values:
+              values: ["TikTok"]
+
+  - name: stg_tiktok_shipping_line_items
+    description: Append-only TikTok Shop order-level shipping fees.
+    columns:
+      - name: brand
+        tests: [not_null]
+      - name: order_id
+        tests: [not_null]
+
+  - name: stg_tiktok_returns
+    description: TikTok Shop returns used to distinguish refunds from replacements and exchanges.
+    columns:
+      - name: brand
+        tests: [not_null]
+      - name: order_id
+        tests: [not_null]
+      - name: return_id
+        tests: [not_null]
+      - name: return_type
+        tests:
+          - accepted_values:
+              values: ["REFUND", "RETURN_AND_REFUND", "REPLACEMENT", "EXCHANGE"]
+
+  - name: stg_tiktok_statements
+    description: TikTok Shop settlement statements.
+    columns:
+      - name: brand
+        tests: [not_null]
+      - name: statement_id
+        tests: [not_null]
+
+  - name: stg_tiktok_statement_transactions
+    description: TikTok Shop statement transactions joined to fee and tax breakdowns.
+    columns:
+      - name: brand
+        tests: [not_null]
+      - name: statement_id
+        tests: [not_null]
+      - name: transaction_id
+        tests: [not_null]
+
+  - name: stg_shopify_customer_journey
+    description: >
+      Order-level Shopify attribution. GraphQL customer_journey_summary first
+      and last visits are preferred; REST landing_site, referring_site,
+      source_name, and note-attribute UTMs fill gaps.
+    columns:
+      - name: brand
+        tests: [not_null]
+      - name: order_id
+        tests: [not_null]
+      - name: first_visit_utm_source
+        description: First-visit UTM source, falling back to note attributes.
+      - name: last_visit_utm_source
+        description: Last-visit UTM source from customer_journey_summary.
+      - name: first_visit_landing_page
+        description: First-visit landing page, falling back to landing_site.
+      - name: referring_site
+        description: REST referring site.
+    tests:
+      - dbt_utils.unique_combination_of_columns:
+          combination_of_columns: [brand, order_id]
+
+  - name: stg_tiktok_ads_campaigns
+    description: Latest TikTok Ads campaign metadata per store.
+    columns:
+      - name: brand
+        tests: [not_null]
+      - name: campaign_id
+        tests: [not_null]
+      - name: campaign_status
+        description: Operation status from the Marketing API.
+    tests:
+      - dbt_utils.unique_combination_of_columns:
+          combination_of_columns: [brand, campaign_id]
+
+  - name: stg_tiktok_ads_adgroups
+    description: Latest TikTok Ads ad group metadata per store.
+    columns:
+      - name: brand
+        tests: [not_null]
+      - name: adgroup_id
+        tests: [not_null]
+      - name: campaign_id
+        tests:
+          - relationships:
+              to: ref('stg_tiktok_ads_campaigns')
+              field: campaign_id
+    tests:
+      - dbt_utils.unique_combination_of_columns:
+          combination_of_columns: [brand, adgroup_id]
+
+  - name: stg_tiktok_ads_campaign_report_daily
+    description: Daily TikTok Ads report at campaign, ad group, country, and day grain.
+    columns:
+      - name: brand
+        tests: [not_null]
+      - name: campaign_id
+        tests: [not_null]
+      - name: report_date
+        tests: [not_null]
+      - name: spend
+        description: Media spend in account currency.
+      - name: impressions
+        tests: [not_null]
+      - name: clicks
+        tests: [not_null]
+    tests:
+      - dbt_utils.unique_combination_of_columns:
+          combination_of_columns: [brand, campaign_id, adgroup_id, country_code, report_date]
+
+  - name: stg_tiktok_ads_gmv_max_campaigns
+    description: TikTok Shop GMV Max campaign metadata.
+    columns:
+      - name: brand
+        tests: [not_null]
+      - name: campaign_id
+        tests: [not_null]
+    tests:
+      - dbt_utils.unique_combination_of_columns:
+          combination_of_columns: [brand, campaign_id]
+
+  - name: stg_tiktok_ads_gmv_max_report_daily
+    description: Daily GMV Max spend, attributed GMV, and attributed orders.
+    columns:
+      - name: brand
+        tests: [not_null]
+      - name: campaign_id
+        tests: [not_null]
+      - name: report_date
+        tests: [not_null]
+    tests:
+      - dbt_utils.unique_combination_of_columns:
+          combination_of_columns: [brand, campaign_id, country_code, report_date]
+
+  - name: stg_tiktok_shop_inventory
+    description: Current TikTok Shop inventory by SKU and warehouse.
+    columns:
+      - name: brand
+        tests: [not_null]
+      - name: sku_id
+        tests: [not_null]
+      - name: warehouse_id
+        tests: [not_null]
+    tests:
+      - dbt_utils.unique_combination_of_columns:
+          combination_of_columns: [brand, sku_id, warehouse_id]
+
+  - name: stg_tiktok_affiliate_orders
+    description: TikTok Shop affiliate-attributed orders keyed by creator_id.
+    columns:
+      - name: brand
+        tests: [not_null]
+      - name: order_id
+        tests: [not_null]
+      - name: creator_id
+        tests: [not_null]
+    tests:
+      - dbt_utils.unique_combination_of_columns:
+          combination_of_columns: [brand, order_id, creator_id]

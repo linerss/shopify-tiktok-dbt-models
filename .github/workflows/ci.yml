@@ -1,0 +1,51 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  dbt:
+    name: dbt parse and compile
+    runs-on: ubuntu-latest
+    env:
+      DBT_PROFILES_DIR: ${{ github.workspace }}/.ci
+      DBT_TARGET: ci
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install dbt-snowflake and validators
+        run: |
+          python -m pip install --upgrade pip
+          pip install "dbt-snowflake>=1.8,<1.10" "dbt-core>=1.8,<1.10" yamllint sqlfluff sqlfluff-templater-dbt "fakesnow>=0.9,<1" "numpy>=2"
+
+      - name: Install dummy Snowflake profile
+        run: |
+          mkdir -p "${DBT_PROFILES_DIR}"
+          cp profiles.yml.example "${DBT_PROFILES_DIR}/profiles.yml"
+
+      - name: Validate YAML
+        run: yamllint -c .yamllint.yml .
+
+      - name: dbt deps
+        run: dbt deps --target ci
+
+      - name: Validate SQL (Snowflake dialect)
+        run: |
+          python scripts/offline_sqlfluff.py
+
+      - name: dbt parse
+        run: dbt parse --target ci
+
+      - name: dbt compile
+        run: python scripts/offline_dbt.py compile --target ci

@@ -1,5 +1,6 @@
 /*
-  Daton → Airbyte migration: store_a uses Airbyte staging, all other brands use Daton staging.
+  Daton → Airbyte migration: Store A through Store F read Airbyte staging.
+  Daton staging is retained for any store that has not migrated yet.
   The staging CTE unions both sources with only the columns this model needs.
 */
 
@@ -12,7 +13,7 @@ with
         {{ store_brand_mapping_sql() }}
     ),
 
-    -- Union Daton (all brands except store_a) with Airbyte (store_a only)
+    -- Union Daton (stores not yet migrated) with Airbyte (Store A through Store F)
     -- Explicit column list avoids type mismatches on unused columns between Daton (TEXT/JSON strings) and Airbyte (native types)
     staging as (
         select

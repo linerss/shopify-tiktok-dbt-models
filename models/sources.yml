@@ -1,0 +1,203 @@
+version: 2
+
+sources:
+  - name: shopify
+    description: >
+      Daton Shopify raw tables. One orders table and one refunds table per
+      placeholder store. JSON payloads (line_items, shipping_lines, refunds)
+      arrive as strings.
+    schema: raw_shopify
+    tables:
+      - name: store_a_shopifyv3_orders
+        description: Daton Shopify orders for Store A.
+      - name: store_b_shopifyv2_orders
+        description: Daton Shopify orders for Store B.
+      - name: store_c_shopifyv2_orders
+        description: Daton Shopify orders for Store C.
+      - name: store_d_shopifyv2_orders
+        description: Daton Shopify orders for Store D.
+      - name: store_e_shopifyv2_orders
+        description: Daton Shopify orders for Store E.
+      - name: STORE_F_SHOPIFY_V2_ORDERS
+        description: Daton Shopify orders for Store F.
+      - name: store_a_shopifyv3_refunds
+        description: Daton Shopify refunds for Store A.
+      - name: store_b_shopifyv2_refunds
+        description: Daton Shopify refunds for Store B.
+      - name: store_c_shopifyv2_refunds
+        description: Daton Shopify refunds for Store C.
+      - name: store_d_shopifyv2_refunds
+        description: Daton Shopify refunds for Store D.
+      - name: store_e_shopifyv2_refunds
+        description: Daton Shopify refunds for Store E.
+      - name: STORE_F_SHOPIFY_V2_REFUNDS
+        description: Daton Shopify refunds for Store F.
+
+  - name: daton_shopify
+    description: >
+      Alias group for Daton Shopify extracts. Staging currently reads the
+      `shopify` source; these placeholders document the same raw objects under
+      a daton_* naming convention.
+    schema: raw_daton_shopify
+    tables:
+      - name: store_a_orders
+      - name: store_b_orders
+      - name: store_c_orders
+      - name: store_d_orders
+      - name: store_e_orders
+      - name: store_f_orders
+      - name: store_a_refunds
+      - name: store_b_refunds
+      - name: store_c_refunds
+      - name: store_d_refunds
+      - name: store_e_refunds
+      - name: store_f_refunds
+
+  - name: airbyte_store_a_shopify
+    description: Airbyte Shopify raw tables for Store A. Nested fields are native ARRAY/OBJECT.
+    schema: raw_airbyte_store_a_shopify
+    tables:
+      - name: ORDERS
+      - name: ORDER_REFUNDS
+
+  - name: airbyte_store_b_shopify
+    description: Airbyte Shopify raw tables for Store B.
+    schema: raw_airbyte_store_b_shopify
+    tables:
+      - name: ORDERS
+      - name: ORDER_REFUNDS
+
+  - name: airbyte_store_c_shopify
+    description: Airbyte Shopify raw tables for Store C.
+    schema: raw_airbyte_store_c_shopify
+    tables:
+      - name: ORDERS
+      - name: ORDER_REFUNDS
+
+  - name: airbyte_store_d_shopify
+    description: Airbyte Shopify raw tables for Store D.
+    schema: raw_airbyte_store_d_shopify
+    tables:
+      - name: ORDERS
+      - name: ORDER_REFUNDS
+
+  - name: airbyte_store_e_shopify
+    description: Airbyte Shopify raw tables for Store E.
+    schema: raw_airbyte_store_e_shopify
+    tables:
+      - name: ORDERS
+      - name: ORDER_REFUNDS
+
+  - name: airbyte_store_f_shopify
+    description: Airbyte Shopify raw tables for Store F.
+    schema: raw_airbyte_store_f_shopify
+    tables:
+      - name: ORDERS
+      - name: ORDER_REFUNDS
+
+  - name: tiktok
+    description: Daton TikTok Shop raw tables for placeholder stores that sell on TikTok Shop.
+    schema: raw_tiktok
+    tables:
+      - name: store_a_tiktok_orders
+      - name: store_c_tiktok_orders
+      - name: store_d_tiktok_orders
+      - name: store_a_tiktok_returns
+      - name: store_c_tiktok_returns
+      - name: store_d_tiktok_returns
+      - name: store_a_tiktok_statements
+      - name: store_c_tiktok_statements
+      - name: store_d_tiktok_statements
+      - name: store_a_tiktok_statement_transactions
+      - name: store_c_tiktok_statement_transactions
+      - name: store_d_tiktok_statement_transactions
+      - name: store_a_tiktok_statement_transactions_transactions
+      - name: store_c_tiktok_statement_transactions_transactions
+      - name: store_d_tiktok_statement_transactions_transactions
+      - name: store_a_tiktok_statement_transactions_transactions_fee_tax_breakdown
+      - name: store_c_tiktok_statement_transactions_transactions_fee_tax_breakdown
+      - name: store_d_tiktok_statement_transactions_transactions_fee_tax_breakdown
+      - name: store_a_tiktok_inventory
+      - name: store_c_tiktok_inventory
+      - name: store_d_tiktok_inventory
+      - name: store_a_tiktok_affiliate_orders
+      - name: store_c_tiktok_affiliate_orders
+      - name: store_d_tiktok_affiliate_orders
+
+  - name: daton_tiktok
+    description: Alias group for Daton TikTok Shop extracts under a daton_* naming convention.
+    schema: raw_daton_tiktok
+    tables:
+      - name: store_a_orders
+      - name: store_c_orders
+      - name: store_d_orders
+      - name: store_a_returns
+      - name: store_c_returns
+      - name: store_d_returns
+      - name: store_a_statements
+      - name: store_c_statements
+      - name: store_d_statements
+
+  - name: tiktok_ads
+    description: >
+      TikTok Marketing API / Airbyte-style raw tables for daily campaign
+      performance, GMV Max, and advertiser metadata. One table family per
+      placeholder ads account.
+    schema: raw_tiktok_ads
+    tables:
+      - name: store_a_tiktok_ads_campaigns
+      - name: store_c_tiktok_ads_campaigns
+      - name: store_d_tiktok_ads_campaigns
+      - name: store_a_tiktok_ads_adgroups
+      - name: store_c_tiktok_ads_adgroups
+      - name: store_d_tiktok_ads_adgroups
+      - name: store_a_tiktok_ads_campaign_report_daily
+      - name: store_c_tiktok_ads_campaign_report_daily
+      - name: store_d_tiktok_ads_campaign_report_daily
+      - name: store_a_tiktok_ads_gmv_max_campaigns
+      - name: store_c_tiktok_ads_gmv_max_campaigns
+      - name: store_d_tiktok_ads_gmv_max_campaigns
+      - name: store_a_tiktok_ads_gmv_max_report_daily
+      - name: store_c_tiktok_ads_gmv_max_report_daily
+      - name: store_d_tiktok_ads_gmv_max_report_daily
+
+  - name: daton_tiktok_ads
+    description: Alias group for Daton TikTok Ads extracts under a daton_* naming convention.
+    schema: raw_daton_tiktok_ads
+    tables:
+      - name: store_a_campaign_report_daily
+      - name: store_c_campaign_report_daily
+      - name: store_d_campaign_report_daily
+      - name: store_a_gmv_max_report_daily
+      - name: store_c_gmv_max_report_daily
+      - name: store_d_gmv_max_report_daily
+
+  - name: airbyte_store_a_tiktok_ads
+    description: Airbyte TikTok Marketing tables for Store A ads account.
+    schema: raw_airbyte_store_a_tiktok_ads
+    tables:
+      - name: campaigns
+      - name: ad_groups
+      - name: ads_reports_daily
+      - name: gmv_max_campaigns
+      - name: gmv_max_report_daily
+
+  - name: airbyte_store_c_tiktok_ads
+    description: Airbyte TikTok Marketing tables for Store C ads account.
+    schema: raw_airbyte_store_c_tiktok_ads
+    tables:
+      - name: campaigns
+      - name: ad_groups
+      - name: ads_reports_daily
+      - name: gmv_max_campaigns
+      - name: gmv_max_report_daily
+
+  - name: airbyte_store_d_tiktok_ads
+    description: Airbyte TikTok Marketing tables for Store D ads account.
+    schema: raw_airbyte_store_d_tiktok_ads
+    tables:
+      - name: campaigns
+      - name: ad_groups
+      - name: ads_reports_daily
+      - name: gmv_max_campaigns
+      - name: gmv_max_report_daily

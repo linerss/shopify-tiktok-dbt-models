@@ -1,0 +1,38 @@
+version: 2
+
+snapshots:
+  - name: snap_shopify_order_line_items
+    description: >
+      Timestamp snapshot of the current Shopify order line after staging is
+      reduced to one row per key. SCD Type 2 history lives here.
+    columns:
+      - name: order_line_key
+        tests: [not_null]
+      - name: dbt_scd_id
+        tests: [unique, not_null]
+      - name: dbt_valid_from
+        tests: [not_null]
+      - name: financial_status
+        description: Shopify financial status at this version.
+      - name: fulfillment_status
+        description: Shopify fulfillment status at this version.
+
+  - name: snap_shopify_shipping_line_items
+    description: Timestamp snapshot of the current Shopify shipping line per key.
+    columns:
+      - name: shipping_line_key
+        tests: [not_null]
+      - name: dbt_scd_id
+        tests: [unique, not_null]
+      - name: last_updated_date
+        tests: [not_null]
+
+  - name: snap_tiktok_order_line_items
+    description: Timestamp snapshot of the latest TikTok Shop order payload per brand and order.
+    columns:
+      - name: tiktok_order_key
+        tests: [not_null]
+      - name: dbt_scd_id
+        tests: [unique, not_null]
+      - name: order_status
+        description: TikTok Shop order status at this version.

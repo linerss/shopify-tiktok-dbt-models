@@ -1,5 +1,5 @@
 /*
-  Airbyte Shopify Shipping Line Items (store_a only for now)
+  Airbyte Shopify Shipping Line Items (Store A through Store F)
 
   This model mirrors stg_shopify_shipping_line_items but reads from Airbyte sources.
   Key differences from Daton version:

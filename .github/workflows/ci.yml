@@ -12,6 +12,7 @@ jobs:
   dbt:
     name: dbt parse and compile
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     env:
       DBT_PROFILES_DIR: ${{ github.workspace }}/.ci
       DBT_TARGET: ci
